@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "Node.js wrapper for the MTN Mobile Money API",
   "main": "index.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "mocha ./**/*.spec.js --exclude=./node_modules/**/* --no-timeouts --recursive --exit"
+    "test": "mocha ./**/*.spec.js --exclude=./node_modules/**/* --no-timeouts --recursive --exit",
+    "start": "nodemon server.js"
   },
   "repository": {
     "type": "git",
@@ -30,7 +32,7 @@
   "homepage": "https://github.com/glennfaison/mtn-momo#readme",
   "devDependencies": {
     "chai": "^4.2.0",
-    "dotenv": "^8.2.0",
+    "dotenv": "^8.6.0",
     "eslint": "^6.8.0",
     "eslint-config-standard": "^14.1.1",
     "eslint-plugin-import": "^2.20.2",
@@ -41,7 +43,12 @@
   },
   "dependencies": {
     "axios": "^0.19.2",
+    "body-parser": "^2.2.1",
+    "express": "^5.1.0",
     "http-status-codes": "^1.4.0",
+    "mtn-momo": "^2.0.0",
+    "nodemon": "^3.1.11",
+    "qrcode": "^1.5.4",
     "uuid": "^8.0.0"
   }
 }

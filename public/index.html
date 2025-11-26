@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MTN MoMo QR Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ddd;
+            border-radius: 6px
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #007bff;
+            color: #fff
+        }
+
+        pre {
+            background: #0f1724;
+            color: #e6eef8;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            white-space: pre-wrap
+        }
+
+        img {
+            display: block;
+            margin: 12px 0;
+            max-width: 100%
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>MTN MoMo QR Payment (Sandbox)</h2>
+
+        <label>Phone Number (sandbox)</label>
+        <input id="phoneNumber" value="46733123453" />
+
+        <label>Amount</label>
+        <input id="amount" value="10.00" />
+
+        <label>Currency</label>
+        <input id="currency" value="EUR" />
+
+        <label>External ID</label>
+        <input id="externalId" value="test-1234" />
+
+        <div style="display:flex;gap:8px">
+            <button onclick="createPayment()">Create Payment & QR</button>
+            <button onclick="checkStatus()">Check Status</button>
+        </div>
+
+        <div id="resultArea">
+            <pre id="output">Ready</pre>
+            <img id="qr" src="" alt="QR will appear here" style="display:none" />
+        </div>
+    </div>
+
+    <script>
+        const out = id('output'), qrImg = id('qr');
+
+        function id(x) { return document.getElementById(x); }
+
+        function show(obj) { out.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); }
+
+        async function createPayment() {
+            show('Creating payment...');
+            qrImg.style.display = 'none';
+            const payload = {
+                phoneNumber: id('phoneNumber').value.trim(),
+                amount: id('amount').value.trim(),
+                currency: id('currency').value.trim() || 'EUR',
+                externalId: id('externalId').value.trim()
+            };
+            try {
+                const res = await fetch('/api/collections/create-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json && json.error ? JSON.stringify(json.error) : res.statusText);
+
+                show(json);
+                if (json.qrDataUrl) {
+                    qrImg.src = json.qrDataUrl;
+                    qrImg.style.display = 'block';
+                }
+            } catch (err) {
+                show({ ok: false, message: err.message || err });
+            }
+        }
+
+        async function checkStatus() {
+            const txId = prompt('Enter transactionId (txId):');
+            if (!txId) return;
+            show('Checking status...');
+            try {
+                const res = await fetch('/api/collections/status/' + txId);
+                const json = await res.json();
+                show(json);
+            } catch (err) {
+                show({ ok: false, message: err.message || err });
+            }
+        }
+    </script>
+</body>
+
+</html>
